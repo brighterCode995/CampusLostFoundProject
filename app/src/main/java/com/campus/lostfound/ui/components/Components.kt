@@ -17,7 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,8 +57,12 @@ fun categoryIcon(c: String): ImageVector = when (c) {
 
 @Composable
 fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    unfocusedBorderColor = Border, focusedBorderColor = Primary,
-    unfocusedContainerColor = Color.White, focusedContainerColor = Color.White
+    unfocusedBorderColor = Border,
+    focusedBorderColor = Primary,
+    unfocusedContainerColor = Color(0xFFF8FAFC),
+    focusedContainerColor = Color.White,
+    unfocusedLeadingIconColor = TextGray,
+    focusedLeadingIconColor = Primary
 )
 
 @Composable
@@ -64,12 +70,13 @@ fun AppTextField(
     value: String, onValueChange: (String) -> Unit, placeholder: String,
     modifier: Modifier = Modifier, leadingIcon: ImageVector? = null,
     isPassword: Boolean = false, keyboardType: KeyboardType = KeyboardType.Text,
-    singleLine: Boolean = true, minLines: Int = 1
+    singleLine: Boolean = true, minLines: Int = 1, enabled: Boolean = true
 ) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
         placeholder = { Text(placeholder, fontSize = 13.sp, color = TextHint) },
         leadingIcon = if (leadingIcon != null) ({ Icon(leadingIcon, null, tint = TextGray) }) else null,
         trailingIcon = if (isPassword) ({
@@ -80,70 +87,164 @@ fun AppTextField(
         visualTransformation = if (isPassword && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
         singleLine = singleLine, minLines = minLines,
-        shape = RoundedCornerShape(10.dp), colors = fieldColors()
+        shape = RoundedCornerShape(12.dp), colors = fieldColors()
     )
 }
 
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-                  enabled: Boolean = true, outlined: Boolean = false) {
+fun PrimaryButton(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, outlined: Boolean = false, loading: Boolean = false
+) {
     if (outlined) {
-        OutlinedButton(onClick, modifier.height(48.dp), enabled = enabled, shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, Primary)) { Text(text, color = Primary, fontWeight = FontWeight.Medium) }
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier.height(50.dp),
+            enabled = enabled && !loading,
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.5.dp, Primary),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Primary)
+        ) {
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = Primary, strokeWidth = 2.dp)
+            } else {
+                Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
     } else {
-        Button(onClick, modifier.height(48.dp), enabled = enabled, shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Primary)) {
-            Text(text, fontWeight = FontWeight.Medium)
+        Button(
+            onClick = onClick,
+            modifier = modifier.height(50.dp).shadow(4.dp, RoundedCornerShape(14.dp), spotColor = Primary.copy(alpha = 0.3f)),
+            enabled = enabled && !loading,
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Primary, disabledContainerColor = Primary.copy(alpha = 0.5f))
+        ) {
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+            } else {
+                Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
         }
     }
 }
 
 @Composable
 fun ScreenTopBar(title: String, onBack: (() -> Unit)?, trailing: @Composable () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
-        else Spacer(Modifier.width(12.dp))
-        Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextDark, modifier = Modifier.weight(1f))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFF1F5F9))
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back", tint = TextDark, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextDark, modifier = Modifier.weight(1f))
         trailing()
     }
 }
 
 @Composable
 fun FormLabel(text: String) =
-    Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextDark,
-        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+    Text(
+        text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextDark,
+        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)
+    )
 
 @Composable
 fun TypeToggle(selected: ItemType, onSelect: (ItemType) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFFF1F5F9))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         ItemType.entries.forEach { t ->
             val sel = t == selected
-            val color = if (t == ItemType.LOST) LostRed else FoundGreen
+            val bgGradient = if (t == ItemType.LOST) {
+                Brush.horizontalGradient(listOf(Color(0xFFEF4444), Color(0xFFF87171)))
+            } else {
+                Brush.horizontalGradient(listOf(Color(0xFF10B981), Color(0xFF34D399)))
+            }
             Box(
-                Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(50))
-                    .background(if (sel) color else Color(0xFFEFF1F6)).clickable { onSelect(t) },
+                Modifier
+                    .weight(1f)
+                    .height(42.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .then(if (sel) Modifier.background(bgGradient) else Modifier.background(Color.Transparent))
+                    .clickable { onSelect(t) },
                 contentAlignment = Alignment.Center
-            ) { Text(t.label, color = if (sel) Color.White else TextGray, fontWeight = FontWeight.Medium) }
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Icon(
+                        if (t == ItemType.LOST) Icons.Outlined.SearchOff else Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = if (sel) Color.White else TextGray,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        t.label,
+                        color = if (sel) Color.White else TextGray,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = 14.sp
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 fun StatusChip(status: ItemStatus) {
-    val color = when (status) {
-        ItemStatus.LOST -> LostRed; ItemStatus.FOUND -> FoundGreen; ItemStatus.RECOVERED -> RecoveredGray
+    val (bgColor, textColor, label) = when (status) {
+        ItemStatus.LOST -> Triple(LostRedBg, LostRed, "Lost")
+        ItemStatus.FOUND -> Triple(FoundGreenBg, FoundGreen, "Found")
+        ItemStatus.RECOVERED -> Triple(RecoveredIndigoBg, RecoveredIndigo, "Recovered")
     }
-    Text(status.label, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 3.dp))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bgColor)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Box(
+            Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(textColor)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = textColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
-fun ItemThumb(item: Item, size: Dp = 56.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Color(0xFFEFF1F6)), contentAlignment = Alignment.Center) {
-        if (item.imageUri != null)
+fun ItemThumb(item: Item, size: Dp = 64.dp) {
+    Box(
+        Modifier
+            .size(size)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFFEEF2FF)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (item.imageUri != null) {
             AsyncImage(item.imageUri, item.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(categoryIcon(item.category), null, tint = TextGray)
+        } else {
+            Icon(categoryIcon(item.category), null, tint = Primary, modifier = Modifier.size(size * 0.45f))
+        }
     }
 }
 
@@ -159,45 +260,81 @@ fun MetaRow(icon: ImageVector, text: String, size: Int = 12) {
 @Composable
 fun ItemRow(item: Item, onClick: () -> Unit) {
     Card(
-        onClick = onClick, modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFE9EBF2))
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, Color(0xFFF1F5F9))
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             ItemThumb(item, 64.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()) {
-                    Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextDark,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-                    Spacer(Modifier.width(8.dp)); StatusChip(item.status)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        item.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextDark,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    StatusChip(item.status)
                 }
-                Text(item.category, fontSize = 12.sp, color = TextGray)
-                MetaRow(Icons.Outlined.LocationOn, item.location)
-                Text(item.date, fontSize = 12.sp, color = TextGray)
+                Text(item.category, fontSize = 12.sp, color = Primary, fontWeight = FontWeight.Medium)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    MetaRow(Icons.Outlined.LocationOn, item.location, 12)
+                    MetaRow(Icons.Outlined.CalendarToday, item.date, 12)
+                }
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = TextGray)
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Outlined.ChevronRight, null, tint = TextHint, modifier = Modifier.size(20.dp))
         }
     }
 }
 
 @Composable
 fun EmptyState(message: String) {
-    Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-        Text(message, color = TextGray, fontSize = 14.sp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(36.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFF1F5F9)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Outlined.SearchOff, null, Modifier.size(36.dp), tint = TextHint)
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(message, color = TextGray, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
-fun Modifier.dashedBorder(color: Color = Color(0xFFB8BDD0), radius: Dp = 10.dp) = drawBehind {
-    drawRoundRect(color, cornerRadius = CornerRadius(radius.toPx()),
-        style = Stroke(width = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+fun Modifier.dashedBorder(color: Color = Color(0xFFCBD5E1), radius: Dp = 14.dp) = drawBehind {
+    drawRoundRect(
+        color, cornerRadius = CornerRadius(radius.toPx()),
+        style = Stroke(width = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DropdownField(value: String, placeholder: String, options: List<String>,
-                  onSelect: (String) -> Unit, leadingIcon: ImageVector? = null) {
+fun DropdownField(
+    value: String, placeholder: String, options: List<String>,
+    onSelect: (String) -> Unit, leadingIcon: ImageVector? = null
+) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded, { expanded = it }) {
         OutlinedTextField(
@@ -206,7 +343,7 @@ fun DropdownField(value: String, placeholder: String, options: List<String>,
             placeholder = { Text(placeholder, fontSize = 13.sp, color = TextHint) },
             leadingIcon = if (leadingIcon != null) ({ Icon(leadingIcon, null, tint = TextGray) }) else null,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            shape = RoundedCornerShape(10.dp), colors = fieldColors()
+            shape = RoundedCornerShape(12.dp), colors = fieldColors()
         )
         ExposedDropdownMenu(expanded, { expanded = false }) {
             options.forEach { o -> DropdownMenuItem(text = { Text(o) }, onClick = { onSelect(o); expanded = false }) }
@@ -223,11 +360,12 @@ fun DateField(value: String, placeholder: String, onPick: (String) -> Unit) {
             value = value, onValueChange = {}, enabled = false, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(placeholder, fontSize = 13.sp, color = TextHint) },
             leadingIcon = { Icon(Icons.Outlined.CalendarToday, null) },
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 disabledTextColor = TextDark, disabledBorderColor = Border,
-                disabledLeadingIconColor = TextGray, disabledContainerColor = Color.White,
-                disabledPlaceholderColor = TextHint)
+                disabledLeadingIconColor = TextGray, disabledContainerColor = Color(0xFFF8FAFC),
+                disabledPlaceholderColor = TextHint
+            )
         )
         Box(Modifier.matchParentSize().clickable { show = true })
     }
@@ -243,7 +381,7 @@ fun DateField(value: String, placeholder: String, onPick: (String) -> Unit) {
                         onPick(f.format(it))
                     }
                     show = false
-                }) { Text("OK") }
+                }) { Text("OK", fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton(onClick = { show = false }) { Text("Cancel") } }
         ) { DatePicker(state) }
@@ -251,8 +389,21 @@ fun DateField(value: String, placeholder: String, onPick: (String) -> Unit) {
 }
 
 @Composable
-fun Avatar(size: Dp = 40.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(Color(0xFFD7DCF7)), contentAlignment = Alignment.Center) {
-        Icon(Icons.Outlined.Person, null, Modifier.size(size * 0.6f), tint = Primary)
+fun Avatar(name: String = "", size: Dp = 44.dp) {
+    val initial = name.firstOrNull()?.uppercase() ?: ""
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(listOf(Color(0xFF4F46E5), Color(0xFF818CF8)))
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (initial.isNotEmpty()) {
+            Text(initial, color = Color.White, fontSize = (size.value * 0.45f).sp, fontWeight = FontWeight.Bold)
+        } else {
+            Icon(Icons.Outlined.Person, null, Modifier.size(size * 0.55f), tint = Color.White)
+        }
     }
 }

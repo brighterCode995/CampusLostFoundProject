@@ -66,6 +66,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         onDone()
     }
 
+    fun updateProfile(fullName: String, studentId: String, phone: String, onDone: (Boolean) -> Unit) = viewModelScope.launch {
+        val u = _user.value ?: return@launch onDone(false)
+        val updated = repo.updateUserProfile(u.id, fullName.trim(), studentId.trim(), phone.trim())
+        if (updated != null) {
+            _user.value = updated
+            refresh.value++
+            onDone(true)
+        } else {
+            onDone(false)
+        }
+    }
+
+    fun resetPassword(email: String, studentId: String, newPassword: String, onResult: (Boolean) -> Unit) = viewModelScope.launch {
+        val ok = repo.resetPassword(email.trim(), studentId.trim(), newPassword)
+        onResult(ok)
+    }
+
     // ---------- items ----------
     fun submitItem(type: ItemType, name: String, category: String, description: String,
                    location: String, date: String, imageUri: String?, onDone: () -> Unit) =

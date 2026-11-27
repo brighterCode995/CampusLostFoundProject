@@ -56,11 +56,11 @@ class DatabaseHelper(context: Context) :
         onCreate(db)
     }
 
-    /** Demo data so the app is not empty on first launch. Login: mary@example.com / password123 */
+    /** Demo data so the app is not empty on first launch. Login: emannuel@example.com / password123 */
     private fun seed(db: SQLiteDatabase) {
-        val mary = db.insert("users", null, ContentValues().apply {
-            put("full_name", "Mary Chirwa"); put("student_id", "STU-0001")
-            put("email", "mary@example.com"); put("phone", "+265 999 123 456")
+        val emmanuel = db.insert("users", null, ContentValues().apply {
+            put("full_name", "Emmanuel Mutholo"); put("student_id", "COM-0121")
+            put("email", "emannuel@example.com"); put("phone", "+265 999 123 456")
             put("password_hash", Security.sha256("password123"))
         })
         listOf(
@@ -75,7 +75,7 @@ class DatabaseHelper(context: Context) :
                 put("description", "Sample item reported on campus.")
                 put("location", r[2]); put("date", r[3]); putNull("image_uri")
                 put("type", r[4]); put("status", r[4])
-                put("reporter_id", mary); put("created_at", System.currentTimeMillis())
+                put("reporter_id", emmanuel); put("created_at", System.currentTimeMillis())
             })
         }
     }
@@ -98,6 +98,33 @@ class DatabaseHelper(context: Context) :
     fun updatePassword(userId: Long, hash: String): Int =
         writableDatabase.update("users", ContentValues().apply { put("password_hash", hash) },
             "id = ?", arrayOf(userId.toString()))
+
+    fun updateUserProfile(userId: Long, fullName: String, studentId: String, phone: String): Int =
+        writableDatabase.update(
+            "users",
+            ContentValues().apply {
+                put("full_name", fullName)
+                put("student_id", studentId)
+                put("phone", phone)
+            },
+            "id = ?",
+            arrayOf(userId.toString())
+        )
+
+    fun resetPasswordByEmailAndStudentId(email: String, studentId: String, newPasswordHash: String): Boolean {
+        val user = readableDatabase.query(
+            "users", null, "LOWER(email) = ? AND LOWER(student_id) = ?",
+            arrayOf(email.trim().lowercase(), studentId.trim().lowercase()),
+            null, null, null
+        ).use { if (it.moveToFirst()) it.toUser() else null } ?: return false
+
+        return writableDatabase.update(
+            "users",
+            ContentValues().apply { put("password_hash", newPasswordHash) },
+            "id = ?",
+            arrayOf(user.id.toString())
+        ) > 0
+    }
 
     // ---------------- ITEMS ----------------
     fun insertItem(i: Item): Long = writableDatabase.insert("items", null, ContentValues().apply {

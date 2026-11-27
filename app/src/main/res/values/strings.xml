@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campus Lost &amp; Found</string>
+    <string name="welcome_title">Campus Lost &amp; Found</string>
+    <string name="welcome_subtitle">Easily report and recover items lost on campus</string>
+    <string name="login">Log In</string>
+    <string name="register">Register Account</string>
+    <string name="email">Email Address</string>
+    <string name="password">Password</string>
+    <string name="full_name">Full Name</string>
+    <string name="student_id">Student ID</string>
+    <string name="phone">Phone Number</string>
+    <string name="home">Home</string>
+    <string name="search">Search</string>
+    <string name="report">Report</string>
+    <string name="profile">Profile</string>
+    <string name="my_reports">My Reports</string>
+</resources>

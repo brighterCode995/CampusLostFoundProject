@@ -37,8 +37,7 @@ fun AppNavHost(nav: NavHostController, vm: MainViewModel, modifier: Modifier = M
         composable(Routes.HOME) {
             HomeScreen(vm,
                 onSearch = { nav.navigate(Routes.SEARCH) },
-                onReport = { nav.navigate(Routes.report(it)) },
-                onMyReports = { nav.navigate(Routes.MY_REPORTS) })
+                onReport = { nav.navigate(Routes.report(it)) })
         }
         composable(Routes.SEARCH) {
             SearchScreen(vm, onBack = { nav.popBackStack() }, onItem = { nav.navigate(Routes.details(it)) })
@@ -55,8 +54,34 @@ fun AppNavHost(nav: NavHostController, vm: MainViewModel, modifier: Modifier = M
             MyReportsScreen(vm, onBack = { nav.popBackStack() }, onItem = { nav.navigate(Routes.details(it)) })
         }
         composable(Routes.PROFILE) {
-            ProfileScreen(vm, onMyReports = { nav.navigate(Routes.MY_REPORTS) },
-                onLogout = { vm.logout(); nav.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } } })
+            ProfileScreen(
+                vm = vm,
+                onMyReports = { nav.navigate(Routes.MY_REPORTS) },
+                onSettings = { nav.navigate(Routes.SETTINGS) },
+                onAccountSettings = { nav.navigate(Routes.ACCOUNT_SETTINGS) },
+                onHelpSupport = { nav.navigate(Routes.HELP_SUPPORT) },
+                onAbout = { nav.navigate(Routes.ABOUT) },
+                onLogout = { vm.logout(); nav.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } } }
+            )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                vm = vm,
+                onBack = { nav.popBackStack() },
+                onAccountSettings = { nav.navigate(Routes.ACCOUNT_SETTINGS) },
+                onHelpSupport = { nav.navigate(Routes.HELP_SUPPORT) },
+                onAbout = { nav.navigate(Routes.ABOUT) },
+                onLogout = { vm.logout(); nav.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } } }
+            )
+        }
+        composable(Routes.ACCOUNT_SETTINGS) {
+            AccountSettingsScreen(vm, onBack = { nav.popBackStack() })
+        }
+        composable(Routes.HELP_SUPPORT) {
+            HelpSupportScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.ABOUT) {
+            AboutScreen(onBack = { nav.popBackStack() })
         }
         composable(Routes.UPDATE_STATUS, listOf(navArgument("id") { type = NavType.LongType })) {
             UpdateStatusScreen(vm, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })

@@ -14,6 +14,10 @@ object Routes {
     const val MY_REPORTS = "my_reports"
     const val PROFILE = "profile"
     const val UPDATE_STATUS = "update_status/{id}"
+    const val SETTINGS = "settings"
+    const val ACCOUNT_SETTINGS = "account_settings"
+    const val HELP_SUPPORT = "help_support"
+    const val ABOUT = "about"
 
     fun report(type: ItemType) = "report/${type.name}"
     fun details(id: Long) = "details/$id"
